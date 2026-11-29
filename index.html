@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#111720" name="theme-color"/><link href="manifest.webmanifest" rel="manifest"/><title>Motorsport Career v3.5.5</title><script>
+<html lang="it"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#111720" name="theme-color"/><link href="manifest.webmanifest" rel="manifest"/><title>Motorsport Career v3.5.6</title><script>
 // Bridge deliberately uses the existing career state and preserves legacy save semantics.
 const MC_CLOUD_KEY = 'motorsport-career-v01';
 window.mcCloudLocalSave = function(value) {
@@ -936,9 +936,9 @@ window.kart224Tracks=kart224Tracks;
 const kart224Modes={short:{count:3,required:2},standard:{count:5,required:4},real:{count:8,required:8}};
 function kart224Plans(){return state.plans.filter(p=>p.road18Kart)}
 function kart224Target(){const ps=kart224Plans();const stored=Number(state.road18?.kartTarget);return stored>0?stored:ps.length||kart224Modes[career21Ensure()]?.count||5}
-function kart224Required(){const stored=Number(state.road18?.kartRequired);if(stored>0)return stored;const plans=kart224Plans();return plans.length?plans.length:kart224Modes[career21Ensure()]?.required||4}
-function kart224Count(){return state.races.filter(r=>r.road18Kart&&r.outcome==='Classificato'&&(!r.planId||kart224Plans().some(p=>p.id===r.planId))).length}
-road18KartDone=function(){return kart224Plans().length>0&&kart224Count()>=kart224Required()};
+function kart224Required(){return kart224Plans().length||kart224Target()}
+function kart224Count(){return kart224Plans().filter(p=>p.status==='Disputato'&&state.races.some(r=>String(r.planId||'')===String(p.id)&&['Classificato','Ritiro'].includes(r.outcome))).length}
+road18KartDone=function(){return kart224Plans().length>0&&kart224Count()===kart224Plans().length};
 road18KartStart=function(){
  if(!driver224Ready())return driver224Open();
  if(road18KartDone())return alert('Karting Academy già completata.');
@@ -1041,7 +1041,7 @@ career223ActiveSeasons=function(){const result=kart224PaceBase();const ps=kart22
 const kart224RenderBase=render;
 render=function(){kart224RenderBase();
  const b=$('road18KartStart');if(b){b.textContent=road18KartDone()?'Academy completata':'Pianifica '+kart224Target()+' sessioni kart';b.disabled=road18KartDone()||kart224Plans().length>0;}
- const panel=b?.closest('.card');if(panel){const h=panel.querySelector('h2');if(h)h.textContent='1 · Karting Academy';const info=panel.querySelector('.helper');if(info)info.textContent='Modalità '+(career21Modes[state.road18?.kartPace||career21Ensure()]?.name||'Standard')+' · '+kart224Count()+' sessioni classificate su '+kart224Required()+' richieste · '+kart224Target()+' sessioni pianificate. La progressione non richiede vittorie.';}
+ const panel=b?.closest('.card');if(panel){const h=panel.querySelector('h2');if(h)h.textContent='1 · Karting Academy';const info=panel.querySelector('.helper');if(info)info.textContent='Modalità '+(career21Modes[state.road18?.kartPace||career21Ensure()]?.name||'Standard')+' · '+kart224Count()+' sessioni disputate su '+kart224Required()+' richieste · '+kart224Target()+' sessioni pianificate. La progressione non richiede vittorie.';}
  const road=$('road18Content');if(road){const prog=[...road.querySelectorAll('h3')].find(h=>h.parentElement?.querySelector('small')?.textContent?.includes('Progressione'));if(prog)prog.textContent=kart224Count()+' / '+kart224Required()+' sessioni';}
  driver224Update();
 };
