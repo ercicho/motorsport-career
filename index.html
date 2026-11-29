@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#111720" name="theme-color"/><link href="manifest.webmanifest" rel="manifest"/><title>Motorsport Career v3.5.8</title><script>
+<html lang="it"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#111720" name="theme-color"/><link href="manifest.webmanifest" rel="manifest"/><title>Motorsport Career v3.5.9</title><script>
 // Bridge deliberately uses the existing career state and preserves legacy save semantics.
 const MC_CLOUD_KEY = 'motorsport-career-v01';
 window.mcCloudLocalSave = function(value) {
@@ -201,7 +201,7 @@ $10('team10Briefing').innerHTML=briefing10();$10('homeBriefing10').innerHTML=bri
 $10('finish10')?.addEventListener('click',finish10);
 }
 const nav=$10('nav');nav.insertAdjacentHTML('beforeend','<button data-page="team10">Team & Contratti</button>');
-const section=document.createElement('section');section.id='team10';section.innerHTML=`<h2>Team, contratti & sponsor</h2><p class="helper">Sistema narrativo simulato. Contratti e team sono inventati, non offerte reali. Le promozioni non sono automatiche e non ci sono scadenze in giorni reali.</p><div id="team10Summary"></div><div class="card"><h2>Contratto attivo</h2><div id="team10Active"></div></div><h2>Mercato piloti</h2><p class="helper">Le offerte sono disponibili soltanto dopo aver soddisfatto i requisiti. Per firmare devi avere almeno un campionato pianificato.</p><div class="team10-grid" id="team10Offers"></div><h2>Sponsor</h2><div class="team10-grid" id="team10Sponsor"></div><div class="card"><h2>Race Briefing</h2><div id="team10Briefing"></div></div><div class="card"><h2>Storico contratti</h2><div id="team10History"></div></div>`;
+const section=document.createElement('section');section.id='team10';section.innerHTML=`<h2>Team, contratti & sponsor</h2><p class="helper">Sistema narrativo simulato. Contratti e team sono inventati, non offerte reali. Le promozioni non sono automatiche e non ci sono scadenze in giorni reali.</p><div id="team10Summary"></div><div class="card"><h2>Contratto attivo</h2><div id="team10Active"></div></div><h2 hidden>Mercato piloti</h2><p hidden class="helper">Le offerte sono disponibili soltanto dopo aver soddisfatto i requisiti. Per firmare devi avere almeno un campionato pianificato.</p><div class="team10-grid" id="team10Offers"></div><h2>Sponsor</h2><div class="team10-grid" id="team10Sponsor"></div><div class="card"><h2>Race Briefing</h2><div id="team10Briefing"></div></div><div class="card"><h2>Storico contratti</h2><div id="team10History"></div></div>`;
 $10('data').before(section);
 const homeCard=document.createElement('div');homeCard.className='card';homeCard.innerHTML='<h2>Race Engineer · prossimo briefing</h2><div id="homeBriefing10"></div>';$10('homeAgenda').closest('.card').after(homeCard);
 const renderBase=render;render=function(){renderBase();render10()};
@@ -232,7 +232,7 @@ const oldRender11=render10;render10=function(){ensure11();oldRender11();const ac
 // Nascondiamo il vecchio elenco di offerte generiche, lasciando sponsor e storico intatti.
 document.getElementById('team10Offers').style.display='none';
 };
-const market11Node=document.createElement('div');market11Node.id='market11';document.getElementById('team10Offers').after(market11Node);
+const market11Node=document.createElement('div');market11Node.id='market11';document.getElementById('team10Summary').before(market11Node);
 document.getElementById('team10').addEventListener('click',e=>{const test=e.target.closest('[data-test11]');if(test)market11Test(test.dataset.test11);const sign=e.target.closest('[data-sign11]');if(sign){const id=sign.dataset.sign11;market11Sign(id,document.getElementById('champ11-'+id)?.value)}});
 
 // v1.2: il contratto governa il calendario. Nessuna nuova chiave di storage.
@@ -294,7 +294,7 @@ render10=function(){render12Base();const active=contract10();const box=document.
   if(seasonTemplates12(t).some(x=>x.id===existingValue))sel.value=existingValue;
  });
  const info=document.createElement('div');info.className='card';info.innerHTML='<h3>Come funziona la stagione</h3><p class="helper">Firma il contratto → il calendario viene creato o collegato senza duplicati → ogni round usa la vettura del team → registra i risultati → termina il contratto a stagione completata. Eventi liberi e test restano indipendenti.</p>';
- box.prepend(info);
+ box.append(info);
 };
 // v1.4: informazioni su vetture, stagioni e DLC nella schermata mercato.
 const renderMarket14Base=render10;
@@ -309,7 +309,9 @@ render10=function(){
   div.innerHTML='<strong>'+esc(t.name)+'</strong><p class="helper">'+esc(t.car)+' · '+esc(accReasons14[t.id])+'</p><p class="helper"><b>Campionati compatibili:</b> '+esc(available.map(x=>x.title).join(' · '))+'</p>';
   expl.appendChild(div);
  }
- box.prepend(expl);
+ const activeContract=contract10();
+ const activeTeam=activeContract&&(market11Teams.find(t=>t.id===activeContract.teamId)||teams10.find(t=>t.id===activeContract.teamId));
+ if(activeTeam?.game==='ACC')box.append(expl);
  const dlc=document.getElementById('accDlc');if(dlc){dlc.value='all';dlc.disabled=true;dlc.title='Tutti i DLC posseduti';}
 };
 // Blocca il filtro dei DLC a 'tutti' anche al caricamento e conserva la preferenza locale.
