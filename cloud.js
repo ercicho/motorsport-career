@@ -273,3 +273,7 @@ onAuthStateChanged(auth, async current => {
   if (user) await sync();
   else status('Local career only. Sign in to sync.');
 });
+
+// AI uses the existing Firebase session; no API secret in the browser.
+window.mcAiToken = async () => auth.currentUser ? auth.currentUser.getIdToken() : null;
+window.mcAiUid = () => auth.currentUser?.uid || null;

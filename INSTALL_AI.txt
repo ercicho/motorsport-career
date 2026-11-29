@@ -1,0 +1,8 @@
+RACE CAREER 3.5.0 - prima integrazione AI
+1. Backup JSON dall'app esistente.
+2. Cloudflare Worker race-career-ai: sostituire il codice con ai-worker.mjs (non serve pubblicare questo file su GitHub). Conservare GEMINI_API_KEY.
+3. Settings > Variables and Secrets: aggiungere FIREBASE_API_KEY (valore apiKey gia presente in cloud.js), ALLOWED_UID (UID del proprio account Google in Firebase Console > Authentication > Users, progetto motorsport-career).
+4. Cloudflare > Storage & databases > KV: creare namespace race-career-ai-quota gratuito. Nel Worker > Bindings aggiungere KV namespace con nome AI_QUOTA. Deploy.
+5. Caricare i file index.html, cloud.js, sw.js, kart-standings.js, motorsport-ai.js nel repository. Non cancellare gli altri asset. Non caricare secret.
+6. Aprire app, login Google, verificare sincronizzazione, Motorsport Hub, attivare AI. Provare Genera prossimo report mancante. Verificare articolo e sincronizzazione prima di usare su secondo dispositivo.
+Limiti: prima versione, report storici uno alla volta, preview manuale, news giornaliere mentre app aperta, feed Autosport da verificare live. Nessuna ricerca Google. Quota KV 30/giorno best effort (non atomica, non garantisce limite con richieste concorrenti). Articoli nello stesso salvataggio Firebase, soggetti ai limiti e conflitti esistenti. Nessuna modifica alle regole Firebase. Test sintattici e test cloud-sync esistenti passati; test end-to-end Cloudflare, RSS, browser e iPhone non eseguiti. Se errore disattivare AI; ripristinare i cinque file originali se necessario. Non abilitare billing. I report sono generati da AI e possono contenere errori.
