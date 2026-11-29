@@ -1,0 +1,1 @@
+Update index.html, motorsport-ai.js and sw.js. Motorsport Hub is in HQ and has a direct home shortcut. No changes to cloud or Worker. Back up career first. Browser integration not tested.
