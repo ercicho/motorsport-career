@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#111720" name="theme-color"/><link href="manifest.webmanifest" rel="manifest"/><title>Motorsport Career v3.5.9</title><script>
+<html lang="it"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#111720" name="theme-color"/><link href="manifest.webmanifest" rel="manifest"/><title>Motorsport Career v3.5.10</title><script>
 // Bridge deliberately uses the existing career state and preserves legacy save semantics.
 const MC_CLOUD_KEY = 'motorsport-career-v01';
 window.mcCloudLocalSave = function(value) {
@@ -1898,6 +1898,32 @@ render10=function(){originalRender();for(const t of market11Teams){const b=docum
 render10();
 })();
 
+
+// Agenda archive: move existing cards only after all calendar decorators have run.
+(function(){
+ const expanded=new Set();
+ function group(p){
+  const year=p.sportYear||'';
+  const name=p.road18Kart?'Kart Academy':p.marketTest11?'Test vettura':p.championship||templates.find(t=>t.id===p.templateId)?.title||'Eventi indipendenti';
+  return {key:JSON.stringify([p.road18Kart?'kart':p.marketTest11?'tests':p.templateId||name,year]),name:name+(year?' · '+year:'')};
+ }
+ function archive(){
+  const root=$('plans');if(!root)return;
+  const cards=Array.from(root.children);if(cards.length!==state.plans.length)return;
+  const groups=new Map();let pending=0;
+  state.plans.forEach((p,i)=>{if(p.status!=='Disputato'){pending++;return;}const g=group(p);if(!groups.has(g.key))groups.set(g.key,{...g,cards:[]});groups.get(g.key).cards.push(cards[i]);});
+  if(!groups.size)return;
+  if(!pending){const empty=document.createElement('p');empty.className='helper';empty.textContent='Nessun evento da disputare.';root.append(empty);}
+  const history=document.createElement('div');history.id='agenda3510History';const title=document.createElement('h2');title.textContent='Storico eventi disputati';history.append(title);
+  for(const g of groups.values()){
+   const d=document.createElement('details');d.className='card';d.open=expanded.has(g.key);const summary=document.createElement('summary');summary.style.cursor='pointer';summary.style.fontWeight='700';summary.textContent=g.name+' · '+g.cards.length+' eventi disputati';d.append(summary);d.addEventListener('toggle',()=>{if(d.open)expanded.add(g.key);else expanded.delete(g.key);});
+   for(const card of g.cards)d.append(card);history.append(d);
+  }
+  root.append(history);
+ }
+ const base=render;render=function(...args){const result=base.apply(this,args);archive();return result;};
+ archive();
+})();
 })();
 </script>
 <script id="bilingual296">
