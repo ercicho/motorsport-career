@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#111720" name="theme-color"/><link href="manifest.webmanifest" rel="manifest"/><title>Motorsport Career v3.5.7</title><script>
+<html lang="it"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#111720" name="theme-color"/><link href="manifest.webmanifest" rel="manifest"/><title>Motorsport Career v3.5.8</title><script>
 // Bridge deliberately uses the existing career state and preserves legacy save semantics.
 const MC_CLOUD_KEY = 'motorsport-career-v01';
 window.mcCloudLocalSave = function(value) {
@@ -1878,6 +1878,24 @@ const oldSave=save;save=function(){const y=data29().year;for(const p of state.pl
  d30();render30();mount302();catalog303Render();weather303Enhance();garage304Render();
 })();
 
+(function(){'use strict';
+const clamp=n=>Math.max(0,Math.min(100,n));
+function assess(x){const score=Math.round(.30*x.kart+.35*x.test+.15*x.reliability+.10*x.rep+.10*x.licence);return {score,decision:x.severe?'rejected':score>=80?'direct':score>=60?'conditional':score>=40?'retest':'rejected'};}
+if(typeof module!=='undefined')module.exports={assess};
+if(typeof document==='undefined')return;
+const originalAvailable=market11Available, originalTest=market11Test, originalSign=market11Sign, originalRender=render10;
+const ranks=['Nazionale B','Nazionale A','Internazionale B','Internazionale A','Superlicenza'];
+const labels={direct:'Offerta diretta',conditional:'Offerta condizionata',retest:'Secondo test richiesto',rejected:'Candidatura respinta',waiting:'Test richiesto',blocked:'Requisiti da completare'};
+function hard(t){const issues=originalAvailable(t).filter(x=>!(t.id==='m11club'&&/^Reputazione 20\/100 per il livello del team$/.test(x)));if(!road18KartDone())issues.push('Completa la Karting Academy');return [...new Set(issues)];}
+function evaluation(t){const issues=hard(t),rep=world15Score(),plans=(state.plans||[]).filter(p=>p.marketTest11===t.id&&p.status==='Disputato'),r=[...(state.races||[])].reverse().find(r=>plans.some(p=>String(p.id)===String(r.planId)));const rank=Number(state.kart342Award?.position)||0;const licence=ranks.reduce((n,k,i)=>licenseReady(k)?Math.max(n,i+1):n,0);const kart=rank?clamp(105-rank*5):50;const finish=Number(r?.finish),grid=Number(r?.gridSize);const test=r?.outcome==='Classificato'&&finish>=1&&grid>=finish?clamp(100*(grid-finish)/Math.max(1,grid-1)):r?.outcome==='Classificato'&&finish===1?100:0;const severe=!!r&&(r.rcIncidents||[]).some(i=>i.type==='dangerous'&&i.fault==='mine')||!!r&&r.fault==='mine'&&r.damage==='heavy';const result=assess({kart,test,reliability:rep.reliability??50,rep:rep.score,licence:licence*20,severe});const decision=issues.length?'blocked':!r?'waiting':result.decision;const advice=[];if(issues.length)advice.push(...issues);if(decision==='retest'||decision==='rejected'){advice.push('Migliora la costanza e registra un test pulito con un piazzamento nella metà superiore.');if(rep.score<40)advice.push('Controlla Opportunità e Charity Events per gli eventi accessibili e migliora la reputazione.');if(licence<5)advice.push('Prossima patente da conseguire: '+ranks[licence]);}if(decision==='conditional')advice.push('Obiettivo: almeno 80% dei round classificati e nessuna sanzione grave.');return {team:t.name,teamId:t.id,decision,score:r?result.score:null,rank,testId:r?.id||null,finish:r?.finish,grid:r?.gridSize,outcome:r?.outcome,reputation:rep.score,reliability:rep.reliability,advice,issues};}
+window.mcMarket357=()=>market11Teams.map(evaluation);
+market11Available=function(t){const e=evaluation(t);return [...e.issues,...(!e.issues.length&&!['direct','conditional'].includes(e.decision)?[labels[e.decision]]:[])];};
+market11Test=function(id){const t=market11Teams.find(x=>x.id===id);if(!t)return;const e=evaluation(t);if(e.issues.length)return alert(e.issues.join(' · '));if(e.decision==='rejected'&&e.score<40)return alert('Candidatura respinta. Migliora i risultati o la reputazione prima di ripresentarti.');return originalTest(id);};
+market11Sign=function(id,champ){const t=market11Teams.find(x=>x.id===id);if(!t)return;const e=evaluation(t);if(!['direct','conditional'].includes(e.decision))return alert(labels[e.decision]);const prior=contract10();const result=originalSign(id,champ);const active=contract10();if(!prior&&active?.teamId===id){active.market357={decision:e.decision,score:e.score,testId:e.testId};if(e.decision==='conditional')active.goal='Classificarsi in almeno l’80% dei round; nessuna sanzione grave';save();}return result;};
+render10=function(){originalRender();for(const t of market11Teams){const b=document.querySelector('[data-test11="'+t.id+'"]');if(!b)continue;const e=evaluation(t),card=b.closest('.team10-card');if(!card)continue;card.querySelector('.market357')?.remove();const box=document.createElement('div');box.className='market357';const h=document.createElement('strong');h.textContent=labels[e.decision]+(e.score===null?'':' · '+e.score+'/100');box.append(h);for(const a of e.advice){const p=document.createElement('p');p.className='helper';p.textContent=a;box.append(p);}const key='market357:'+t.id+':'+e.testId+':'+e.decision+':'+e.score;const article=(state.aiArticles||[]).find(a=>a.key===key);if(article){const p=document.createElement('p');p.style.whiteSpace='pre-wrap';p.textContent=article.article;box.append(p);}b.before(box);b.disabled=!!e.issues.length||e.decision==='rejected';}};
+render10();
+})();
+
 })();
 </script>
 <script id="bilingual296">
@@ -2406,5 +2424,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  document.addEventListener('mc-cloud-restored',consolidate);
 })();
 </script>
-<script src="motorsport-ai.js?v=357"></script>
-<style>#ai352latest button{display:block;text-align:left;width:100%;margin:8px 0;padding:12px;background:#202a36;border:1px solid #39495a}#ai352latest small{display:block;margin-bottom:5px;color:#aab4c1}#ai350articles .card{scroll-margin-top:100px}#ai350toggle{width:auto;display:inline-block;margin-right:8px}#ai353summary,#ai353paddockpreview,#ai353brief{white-space:pre-wrap;margin:12px 0}</style><script src="driver-market.js?v=357"></script></body></html>
+<script src="motorsport-ai.js?v=358"></script>
+<style>#ai352latest button{display:block;text-align:left;width:100%;margin:8px 0;padding:12px;background:#202a36;border:1px solid #39495a}#ai352latest small{display:block;margin-bottom:5px;color:#aab4c1}#ai350articles .card{scroll-margin-top:100px}#ai350toggle{width:auto;display:inline-block;margin-right:8px}#ai353summary,#ai353paddockpreview,#ai353brief{white-space:pre-wrap;margin:12px 0}</style></body></html>
