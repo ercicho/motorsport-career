@@ -69,6 +69,10 @@ function backup() {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 $('mc-download').onclick = backup;
+const remoteBackup = document.createElement('button');
+remoteBackup.textContent='Backup cloud JSON';
+$('mc-cloud-choice').append(remoteBackup);
+remoteBackup.onclick=async()=>{try{const {data}=await readRemote();if(!data)throw Error('No cloud career');const url=URL.createObjectURL(new Blob([JSON.stringify(data.data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='motorsport-career-cloud-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(e){status(e.message,true)}};
 $('mc-login').onclick = async () => {
   try { await signInWithPopup(auth, provider); }
   catch (e) {
@@ -132,8 +136,7 @@ function describe(remoteData, remoteRevision) {
 async function restoreCloud(cloudRaw, remoteRevision) {
   if (!valid(cloudRaw)) throw new Error('Cloud save is invalid');
   window.mcCloudRestore(cloudRaw);
-  const restored = local();
-  recordSynced(restored, remoteRevision);
+  recordSynced(cloudRaw, remoteRevision);
   setChoice(false);
   status('Cloud career restored · revision ' + remoteRevision);
 }
