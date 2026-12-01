@@ -1,0 +1,7 @@
+(function(root){'use strict';
+const policy={
+ tuning(p,rules){return !!p&&p.game==='GT7'&&p.status!=='Disputato'&&p.status!=='Annullato'&&p.templateId!=='club'&&!/niente elaborazioni|no tuning|vietat[oe].*tuning/i.test(p.rules||'')&&rules[p.templateId]?.tune===true;},
+ decision(r,c){const refuse=reason=>({status:'Rifiutata',reason,cost:0,share:0});const hold=reason=>({status:'Rinviata',reason,cost:0,share:0});if(!c.plan)return hold('Nessun round di riferimento');if(r.type==='Tuning'&&!c.tuning)return refuse('Regolamento: elaborazioni non consentite o non autorizzate');if(r.type==='Revisione BoP')return hold('Organizzatori: serve una verifica comparativa documentata; nessuna modifica automatica');if(r.type==='Cambio vettura')return hold('Serve verifica disponibilita e ammissione della vettura');if(!['Tuning','Test privato'].includes(r.type))return refuse('Tipo non supportato');const cost=r.type==='Tuning'?900:300;const share=c.team?(r.type==='Test privato'?1:.5):0;const player=Math.round(cost*(1-share));if(c.balance<player)return hold('Budget pilota insufficiente');if(c.team&&c.teamRemaining<cost-player)return hold('Fondo tecnico squadra esaurito');return {status:'Approvata',reason:'Intervento simulato autorizzato',cost,share,player};},
+ performance(finish,expected){return Number.isInteger(finish)&&finish>0&&Number.isInteger(expected)&&expected>0?Math.max(-1,Math.min(1,Math.sign(expected-finish))):0;}
+};if(typeof module!=='undefined')module.exports=policy;else root.mcTechnicalPolicy=policy;
+})(globalThis);
