@@ -1,6 +1,6 @@
 (function(){'use strict';
 const q=id=>document.getElementById(id);
-const prep=q('rwStartPrep');if(prep){const old=prep.onclick;prep.onclick=function(...args){old.apply(this,args);const p=rwPlan();if(p)calendar(p);};}
+const prep=q('rwStartPrep');if(prep){const old=prep.onclick;prep.onclick=function(...args){old.apply(this,args);window.mcCareerCalendar?.refresh();};}
 function calendar(p){goToPage('calendar');const i=state.plans.findIndex(x=>x.id===p.id);const b=q('plans')?.querySelector('[data-planrace="'+i+'"]');const card=[...document.querySelectorAll('[data-wf-plan]')].find(x=>x.dataset.wfPlan===p.id)||b?.closest('.card');if(card){card.scrollIntoView({block:'center'});card.classList.add('wf406-focus');setTimeout(()=>card.classList.remove('wf406-focus'),2500);}}
 const link=document.createElement('button');link.type='button';link.textContent='Dettagli evento nel calendario';link.onclick=()=>{const p=rwPlan();if(p)calendar(p);};q('rwBriefText')?.after(link);
 // Collect the full classification before invoking the existing economic and sporting pipeline.
